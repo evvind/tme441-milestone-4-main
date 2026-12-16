@@ -1,14 +1,23 @@
-# Milestone 4 - Putting it all together
+# Milestone 4 - Cleaning up the Playpen
 
 At Milestone 4, your robot is capable of completing a complex task including
 autonomous navigation,decision-making, and object manipulation.
 
 See Canvas for detailed specifications.
 
+In this milestone, we were tasked with cleaning up a specified area of blocks that had tags on each side while starting from one cornor of the area set to positions (0,0). 
+The blocks had to be rotovated to a different face then the one that they started with, alongside being brought to the nearest boundary edge from which the block had been
+grabbed and lifted by the robot. After collecting between 2 to 4 blocks, the robot must be able to return to its starting position from the beginning of the task while at
+no point leaving the bounderies of the designated task area.
+
 ## Files
 
-- `tme441-milestone4.ino`: Main sketch file template
+- `tme441-milestone4.ino`: Main file in which the code is run, contains the constants and call functions for the operation of the task.
 - `motor_control.h`: Updating motor control library with dead reckoning
+- `sensors.ino`: Measures the distance to the target and converts it to centimeter using ultrasonic sensor. If the measurement is 0, the distance would be based of the camera's last reading.
+- `camera.ino`: File that contains the driving functions of the robot to call when needed.
+- `manipulation.ino`: File that contains the functions for grabbing, dropping, lifting, and turning the block. Also has code for getting distance from the block to the nearest boundary.
+- `testing.ino`: File containing code for testing the robot's movement based on provided instructions, such as navigating to each of the boundary cornors.
 
 ## Dead reckoning
 
