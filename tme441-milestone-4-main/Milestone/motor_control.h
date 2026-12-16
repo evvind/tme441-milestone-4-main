@@ -17,19 +17,19 @@ struct RobotPose {
 RobotPose robot_pose = {0, 0, 0, 0};  // Initialize to origin
 
 // Define constants used for dead reckoning
-const float TICKS_PER_CM = 65.0;  // Number of encoder ticks per centimeter of travel
-const float TRACK_WIDTH = 15.0;    // Distance between wheels [cm]
+const float TICKS_PER_CM = 62.5;  // Number of encoder ticks per centimeter of travel
+const float TRACK_WIDTH = 17.;    // Distance between wheels [cm]
 
 // Define motor control pins
 #define RMOTOR 0
-#define RMOTOR_DIR_A 8
-#define RMOTOR_DIR_B 9
+#define RMOTOR_DIR_A 12
+#define RMOTOR_DIR_B 11
 #define RMOTOR_SPD 10
 
 #define LMOTOR 1
-#define LMOTOR_DIR_A 5
-#define LMOTOR_DIR_B 6
-#define LMOTOR_SPD 7
+#define LMOTOR_DIR_A 7
+#define LMOTOR_DIR_B 8
+#define LMOTOR_SPD 9
 
 // Define PID options
 #define PID_INT 20       // PID update interval [ms]
@@ -37,8 +37,8 @@ const float TRACK_WIDTH = 15.0;    // Distance between wheels [cm]
 
 /* Global variables for PID motor control. You will need to tune these
 *  parameters for your own robot. */
-const float K_P = 0.00;    // Proportional gain
-const float K_I = 0.000;  // Integral gain
+const float K_P = 0.1;    // Proportional gain
+const float K_I = 0.002;  // Integral gain
 const float K_D = 0.0;    // Derivative gain (damping)
 const long max_err_i = 255 / K_I;
 
@@ -52,8 +52,8 @@ long last_speed_l = 0;  // Previous measured speed [steps/sec]
 long last_speed_r = 0;
 
 // Attach encoders
-Encoder enc_l(19, 18);  // Change pin numbers to match your own circuit
-Encoder enc_r(21, 20);
+Encoder enc_l(21, 20);  // Change pin numbers to match your own circuit
+Encoder enc_r(19, 18);
 
 // Initialize motors
 void initMotors() {
@@ -110,6 +110,22 @@ void resetPID() {
   last_pid_time = millis();
 }
 
+// Update the dead-reckoned pose from encoder changes since the last update.
+void updateRobotPose(long curr_enc_l, long curr_enc_r) {
+  float delta_s_l = (curr_enc_l - last_enc_l) / TICKS_PER_CM;
+  float delta_s_r = (curr_enc_r - last_enc_r) / TICKS_PER_CM;
+  float delta_s = (delta_s_l + delta_s_r) / 2.0;
+  float half_delta_theta = (delta_s_r - delta_s_l) / TRACK_WIDTH / 2.0;
+
+  robot_pose.x += delta_s * cos(robot_pose.theta + half_delta_theta);
+  robot_pose.y += delta_s * sin(robot_pose.theta + half_delta_theta);
+  robot_pose.theta += 2.0 * half_delta_theta;
+  robot_pose.s += delta_s;
+
+  last_enc_l = curr_enc_l;
+  last_enc_r = curr_enc_r;
+}
+
 /* Update motor voltages using feedback control
 *
 *  This function should be called repeatedly in a fast loop to update
@@ -152,25 +168,9 @@ void updatePID(long speed_l, long speed_r, bool report) {
     int u_l = constrain(int(u_P_l + u_I_l + u_D_l), -255, 255);
     int u_r = constrain(int(u_P_r + u_I_r + u_D_r), -255, 255);
 
-    // Update robot pose
-    float delta_s_l = (curr_enc_l - last_enc_l) / TICKS_PER_CM;  // Distance traveled by left wheel [cm]
-    float delta_s_r = (curr_enc_r - last_enc_r) / TICKS_PER_CM;  // Distance traveled by right wheel [cm]
-    float delta_s = (delta_s_l + delta_s_r) / 2.0;  // Average distance traveled [cm]
-    float half_delta_theta = (delta_s_r - delta_s_l) / TRACK_WIDTH / 2.0;  // Change in heading [radians]
-
-    // Update position using the midpoint method for better accuracy
-    robot_pose.x += delta_s * cos(robot_pose.theta + half_delta_theta);
-    robot_pose.y += delta_s * sin(robot_pose.theta + half_delta_theta);
-
-    // Update heading based on total encoder difference to minimize drift
-    robot_pose.theta = (enc_r.read() - enc_l.read()) / TICKS_PER_CM / TRACK_WIDTH;
-
-    // Update total distance traveled
-    robot_pose.s += delta_s;
+    updateRobotPose(curr_enc_l, curr_enc_r);
 
     // Update "memory" variables
-    last_enc_l = curr_enc_l;
-    last_enc_r = curr_enc_r;
     last_pid_time = curr_time;
     last_speed_l = speed_meas_l;
     last_speed_r = speed_meas_r;
