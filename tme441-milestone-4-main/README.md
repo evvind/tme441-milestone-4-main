@@ -30,18 +30,18 @@ encoder tick count for both left and right encoders. We then converted the resul
 this update in position occurring every time the robot has finished driving forwards or backwards and turning in either
 direction.
 
-$$float delta_s_l = (curr_enc_l - last_enc_l) / TICKS_PER_CM;
-$$float delta_s_r = (curr_enc_r - last_enc_r) / TICKS_PER_CM;
-$$float delta_s = (delta_s_l + delta_s_r) / 2.0;
-$$float half_delta_theta = (delta_s_r - delta_s_l) / TRACK_WIDTH / 2.0;
+$$float delta_s_l = (curr_enc_l - last_enc_l) / TICKS_PER_CM; $$
+$$float delta_s_r = (curr_enc_r - last_enc_r) / TICKS_PER_CM; $$
+$$float delta_s = (delta_s_l + delta_s_r) / 2.0; $$
+$$float half_delta_theta = (delta_s_r - delta_s_l) / TRACK_WIDTH / 2.0; $$
 
-$$robot_pose.x += delta_s * cos(robot_pose.theta + half_delta_theta);
-$$robot_pose.y += delta_s * sin(robot_pose.theta + half_delta_theta);
-$$robot_pose.theta += 2.0 * half_delta_theta;
-$$robot_pose.s += delta_s;
+$$robot_pose.x += delta_s * cos(robot_pose.theta + half_delta_theta); $$
+$$robot_pose.y += delta_s * sin(robot_pose.theta + half_delta_theta); $$ 
+$$robot_pose.theta += 2.0 * half_delta_theta; $$
+$$robot_pose.s += delta_s; $$
 
-$$last_enc_l = curr_enc_l;
-$$last_enc_r = curr_enc_r;
+$$last_enc_l = curr_enc_l; $$
+$$last_enc_r = curr_enc_r; $$
 
 If there are no blocks found within the range of the camera, the robot would use dead reckoning to move to the middle of the
 work area and do a scan around it to see if there are any blocks left. Should there be a block the robot would continue on
@@ -53,51 +53,51 @@ Making use of the Huskylens's ability to visually determine tags, we had the rob
 in search of a block from the beginning. Should no blocks be found, the robot is made to go to the center of the playpen and search
 the area around it once more.
 
-$$float dx = PEN_SIZE / 2 - robot_pose.x;
-$$float dy = PEN_SIZE / 2 - robot_pose.y;
-$$float distance = sqrt(sq(dx) + sq(dy));
-$$if (distance > 10) {
-$$  turnTo(atan2(dy, dx) * 180 / PI);
-$$  driveDistance(distance);
-$$}
-$$return scanForBlock();
+$$float dx = PEN_SIZE / 2 - robot_pose.x; $$
+$$float dy = PEN_SIZE / 2 - robot_pose.y; $$
+$$float distance = sqrt(sq(dx) + sq(dy)); $$
+$$if (distance > 10) { $$
+$$  turnTo(atan2(dy, dx) * 180 / PI); $$
+$$  driveDistance(distance); $$
+$$} $$
+$$return scanForBlock(); $$
 
 Once a block is detected by the husky lens, the robot would first drive to a set distance away from the block after aligning itself
 with it and then raise its arm to use the ultrasonic sensor below it to determine the distance from the block. If the ultrasonic sensor
 is able to detect the black and give a range to it, the robot will use that range for the approach to grab the block. Should the sensor
 not detect the block, the robot will instead use the hand over distance for its distance to move on approach.
 
-$$int range = rangeToTarget();
-$$for (int i = 0; i < 10 && (range == 0 || range > 70); i++) {  // Retry bad readings
-$$  delay(100);
-$$  range = rangeToTarget();
-$$}
-$$if (range == 0 || range > 70) { range = HANDOFF_RANGE; }
+$$int range = rangeToTarget(); $$
+$$for (int i = 0; i < 10 && (range == 0 || range > 70); i++) {  // Retry bad readings $$
+$$  delay(100); $$
+$$  range = rangeToTarget(); $$
+$$} $$
+$$if (range == 0 || range > 70) { range = HANDOFF_RANGE; } $$
 
-$$ Serial.print("Range to target: ");
-$$ Serial.print(range);
-$$ Serial.println(" cm");
-$$ return range;
+$$ Serial.print("Range to target: "); $$
+$$ Serial.print(range); $$
+$$ Serial.println(" cm"); $$
+$$ return range; $$
 
 Once a block has been removed from the operating area, the robot mark that block off as being done and would begin searching once more for blocks;
 going through the cycle of going to the middle once more if there are no blocks found. Should no blocks be present with the area of operation or the maximum
 amount of blocks have been sorted, the robot would return to the starting location.
 
-$$int blocks_removed = 0;
-$$ while (blocks_removed < 4) {
-  $$ int tag_id = searchForBlock();
-  $$ if (tag_id == -1) { break; }  // No blocks left
+$$int blocks_removed = 0; $$
+$$ while (blocks_removed < 4) { $$
+  $$ int tag_id = searchForBlock(); $$
+  $$ if (tag_id == -1) { break; }  // No blocks left $$
 
-  $$   Serial.print("Going to block: ");
-  $$   Serial.println(tag_id);
-
-  $$ if (pickUpBlock(tag_id)) {
-  $$   removeBlock();
-  $$   finished[tag_id] = true;
-  $$   blocks_removed++;
-  $$ } else {
-  $$   moveLift(LIFT_SEARCH);
-  $$ if (++tries[tag_id] >= 3) { finished[tag_id] = true; }  // Give up on it
-  $$ }
+  $$   Serial.print("Going to block: "); $$
+  $$   Serial.println(tag_id); $$
+ 
+  $$ if (pickUpBlock(tag_id)) { $$
+  $$   removeBlock(); $$
+  $$   finished[tag_id] = true; $$
+  $$   blocks_removed++; $$
+  $$ } else { $$
+  $$   moveLift(LIFT_SEARCH); $$
+  $$ if (++tries[tag_id] >= 3) { finished[tag_id] = true; }  // Give up on it $$
+  $$ } $$
 
 ```
