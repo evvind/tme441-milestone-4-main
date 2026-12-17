@@ -109,4 +109,24 @@ int blocks_removed = 0;
    } 
 }
 ```
+## Diagram
+```mermaid
+flowchart TD
+A["Begin in corner (0,0)<br/>Facing the x+ direction"] --> B["rotate 360 degrees in 30 degree<br/>increments while scanning"]
+B --> C["Block detected?"]
+C --> |yes| D["Align with block, then<br/>drive until hand over distance"]
+D --> E["Raise arm, detect distance<br/>with ultrasonic sensor."]
+E -- F["Approach block and put in claw"]
+F --> G["Close claw and lift box"]
+G --> H["Turn towards nearest<br/>boundary, drive towards"]
+H --> I["Lower claw outside boundary,<br/>Open claw, back up"]
+I --> M["Blocks less than 4?]
+M --> |yes| B
+
+C --> |no| J["At center of objective area?"]
+J --> |no| K["Go to Center of objective area"]
+K --> B
+
+J --> |yes| L[Return to (0,0) backwards"]
+M --> |no| L
 ```
