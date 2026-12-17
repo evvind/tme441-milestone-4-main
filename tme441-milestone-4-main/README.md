@@ -127,6 +127,6 @@ C --> |no| J["At center of objective area?"]
 J --> |no| K["Go to Center of objective area"]
 K --> B
 
-J --> |yes| L[Return to (0,0) backwards"]
+J --> |yes| L["Return to (0,0) backwards"]
 M --> |no| L
 ```
