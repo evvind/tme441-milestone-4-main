@@ -1,4 +1,6 @@
 # Milestone 4 - Cleaning up the Playpen
+Team AA4
+Evvin Deaderick, Tim Grant, Jack Gatpatan, Drake Cope
 
 In this milestone, we were tasked with cleaning up a specified area of blocks that had tags on each side while starting from one cornor of the area set to positions (0,0). 
 The blocks had to be rotovated to a different face then the one that they started with, alongside being brought to the nearest boundary edge from which the block had been
