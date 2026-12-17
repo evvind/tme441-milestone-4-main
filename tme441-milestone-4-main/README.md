@@ -116,7 +116,7 @@ A["Begin in corner (0,0)<br/>Facing the x+ direction"] --> B["rotate 360 degrees
 B --> C["Block detected?"]
 C --> |yes| D["Align with block, then<br/>drive until hand over distance"]
 D --> E["Raise arm, detect distance<br/>with ultrasonic sensor."]
-E -- F["Approach block and put in claw"]
+E --> F["Approach block and put in claw"]
 F --> G["Close claw and lift box"]
 G --> H["Turn towards nearest<br/>boundary, drive towards"]
 H --> I["Lower claw outside boundary,<br/>Open claw, back up"]
