@@ -121,7 +121,7 @@ flowchart TD
     E --> F["Approach block and put in claw"]
     F --> G["Close claw and lift box"]
     G --> H["Turn towards nearest<br/>boundary, drive towards"]
-    H --> I["Lower claw outside boundary,<br/>Rotate Claw, Open claw, back up"]
+    H --> I["Rotate claw, Lower claw outside boundary,<br/> Open claw, back up"]
     I --> M{"Blocks less than 4?"}
     M -->|yes| B
 
